@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <title>لعبة اسم — أحمد ميدو</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; margin:0; padding:0;
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      height:100vh;background:linear-gradient(180deg,#f7f9ff,#e8f1ff); }
+    header{width:100%;padding:14px 16px;background:#123;color:#fff;text-align:center;font-size:20px;border-bottom:4px solid rgba(0,0,0,0.06)}
+    #game { position:relative; flex:1; width:100%; max-width:900px; margin:18px; background:#fff; border-radius:12px; box-shadow:0 8px 30px rgba(16,24,40,0.06); overflow:hidden; }
+    #playfield{position:relative;height:420px;}
+    .name-bubble{
+      position:absolute; padding:10px 18px; background:#ffecb3; border-radius:999px;
+      font-weight:700; cursor:pointer; user-select:none; transform:translate(-50%,-50%);
+      box-shadow: 0 6px 18px rgba(16,24,40,0.08);
+    }
+    #hud{display:flex;gap:12px;align-items:center;padding:12px 16px}
+    .stat{background:#f3f6ff;padding:8px 12px;border-radius:8px;font-weight:600}
+    #startBtn{margin-left:auto;padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer}
+    footer{padding:10px;color:#666;font-size:13px;text-align:center}
+    @media (max-width:480px){ #playfield{height:320px} .name-bubble{padding:8px 12px;font-size:14px} }
+  </style>
+</head>
+<body>
+  <header>لعبة الاسم — اضغط على اسمك لأكبر عدد نقاط</header>
+
+  <div id="game">
+    <div id="hud">
+      <div class="stat">اللاعب: <span id="playerName">أحمد ميدو</span></div>
+      <div class="stat">الوقت: <span id="time">30</span>s</div>
+      <div class="stat">النقاط: <span id="score">0</span></div>
+      <button id="startBtn">ابدأ اللعبة</button>
+    </div>
+
+    <div id="playfield" aria-live="polite"></div>
+  </div>
+
+  <footer>انقر على اسمك كل ما ظهر — جمع أكبر عدد من النقاط خلال 30 ثانية!</footer>
+
+<script>
+/* --- لتغيير الاسم: عدّل النص داخل playerName.textContent أدناه --- */
+const playerName = document.getElementById('playerName');
+playerName.textContent = 'أحمد ميدو'; // ← غيّره لو عايز اسم تاني
+
+const playfield = document.getElementById('playfield');
+const startBtn = document.getElementById('startBtn');
+const timeEl = document.getElementById('time');
+const scoreEl = document.getElementById('score');
+
+let score = 0;
+let timeLeft = 30;
+let timerInterval = null;
+let spawnInterval = null;
+
+function randomBetween(min,max){ return Math.random()*(max-min)+min; }
+
+function spawnName() {
+  // إزالة فقاعات قديمة لو زادت
+  if (playfield.childElementCount > 8) {
+    playfield.removeChild(playfield.firstElementChild);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'name-bubble';
+  bubble.textContent = playerName.textContent;
+
+  // موضع عشوائي داخل المساحة (مع حدود)
+  const rect = playfield.getBoundingClientRect();
+  const x = randomBetween(20, rect.width - 20);
+  const y = randomBetween(40, rect.height - 20);
+
+  bubble.style.left = x + 'px';
+  bubble.style.top = y + 'px';
+
+  // عندما يضغط اللاعب
+  bubble.addEventListener('click', () => {
+    score += 1;
+    scoreEl.textContent = score;
+    // تأثير صغير عند الضغظ
+    bubble.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(0.9)' }], { duration:200 });
+    // اختفاء الفقاعة بعد الضغطة
+    bubble.remove();
+  });
+
+  playfield.appendChild(bubble);
+
+  // اختفاء تلقائي بعد 1200-2200 مللي ثانية
+  setTimeout(() => bubble.remove(), randomBetween(1200, 2200));
+}
+
+function startGame() {
+  // إعادة تعيين
+  score = 0; timeLeft = 30;
+  scoreEl.textContent = score;
+  timeEl.textContent = timeLeft;
+  playfield.innerHTML = '';
+
+  startBtn.disabled = true;
+  startBtn.textContent = 'اللَّعِبة جارية...';
+
+  // توليد أسماء بوتيرة تزيد تدريجياً
+  spawnName();
+  spawnInterval = setInterval(spawnName, 700);
+
+  timerInterval = setInterval(() => {
+    timeLeft -= 1;
+    timeEl.textContent = timeLeft;
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  clearInterval(spawnInterval);
+  startBtn.disabled = false;
+  startBtn.textContent = 'إعادة اللعب';
+  // عرض نتيجة نهائية بسيطة
+  setTimeout(()=> {
+    alert('انتهى الوقت! نقاطك: ' + score + '\nلو عايز، أقدر أعدل اللعبة (سرعة، مدة، تأثيرات) أو أحولها لتطبيق موبايل.');
+  }, 200);
+}
+
+startBtn.addEventListener('click', startGame);
+</script>
+</body>
+</html>
